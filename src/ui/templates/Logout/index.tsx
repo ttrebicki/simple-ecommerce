@@ -25,5 +25,9 @@ export const Logout = () => {
     }
   };
 
-  return <Button onClick={handleLogout}>{"Log out"}</Button>;
+  return (
+    <Button onClick={handleLogout} className="w-full md:w-auto md:self-start">
+      {"Log out"}
+    </Button>
+  );
 };

@@ -1,23 +1,28 @@
 "use client";
 import { useCartStore } from "@/lib/hooks/useCartStore";
+import { useHydrated } from "@/lib/hooks/useHydrated";
 
 import { Main } from "@/ui/layout/Main";
+import Loader from "@/ui/reusable/Loader";
 import Buy from "@/ui/templates/Buy";
-import { Items } from "@/ui/templates/Cart/components/CartItems";
+import { EmptyCart } from "@/ui/templates/Cart/components/EmptyCart";
 
 export default function CartBuy() {
-  const cartStore = useCartStore();
+  const isHydrated = useHydrated();
+  const items = useCartStore((state) => state.items);
 
   return (
     <Main>
-      <div className="flex flex-col gap-8">
-        <h2>{"Your items:"}</h2>
-        <Items {...cartStore} />
-        <div className={"flex flex-col gap-8"}>
-          <h2>{"Fill the form to complete the order"}</h2>
-          <Buy products={cartStore.items} />
-        </div>
-      </div>
+      {!isHydrated ? (
+        <Loader />
+      ) : items.length ? (
+        <>
+          <h1>{"Checkout"}</h1>
+          <Buy products={items} />
+        </>
+      ) : (
+        <EmptyCart />
+      )}
     </Main>
   );
 }

@@ -12,6 +12,7 @@ export const List = ({
   isFetchMoreDisabled,
   hasMore,
   nextPage,
+  isCountShown,
 }: IListProps) => {
   const [data, setData] = useState(initialData);
   const [page, setPage] = useState(nextPage);
@@ -21,13 +22,6 @@ export const List = ({
   const [isMore, setIsMore] = useState(!isFetchMoreDisabled && !!hasMore);
   const loader = useRef<HTMLDivElement>(null);
   const isPhrase = !!phrase.length;
-
-  const gridClasses = [
-    "grid",
-    "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
-    `gap-y-4`,
-    `gap-x-4`,
-  ].join(" ");
 
   const handleFetchMore = useCallback(async () => {
     if (isPhrase) {
@@ -71,14 +65,21 @@ export const List = ({
   }, [handleFetchMore, isMore]);
 
   return (
-    <div>
-      <ul className={gridClasses}>
+    <div className="flex flex-col gap-5">
+      {isCountShown && (
+        <p className="text-muted">
+          {`${data.length}${isMore ? "+" : ""} ${
+            data.length === 1 ? "product" : "products"
+          }`}
+        </p>
+      )}
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
         {data.map((item, index) => (
           <ListElement key={`product-${item.id}-${index}`} item={item} />
         ))}
       </ul>
       {isMore && (
-        <div ref={loader} className="p-4">
+        <div ref={loader}>
           <Loader />
         </div>
       )}

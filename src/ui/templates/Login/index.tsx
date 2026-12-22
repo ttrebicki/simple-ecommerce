@@ -7,7 +7,7 @@ import {
 } from "firebase/auth";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "@/lib/validators/login";
+import { loginSchema, registerSchema } from "@/lib/validators/login";
 import { TextField } from "@/ui/reusable/TextField";
 import { firebaseToastError } from "@/lib/helpers/toastError";
 import { Button } from "@/ui/reusable/Button";
@@ -17,7 +17,6 @@ import { fetcher } from "@/lib/api/fetcher";
 import { uri } from "@/lib/constants/uri";
 import toast from "react-hot-toast";
 import { useState } from "react";
-import Loader from "@/ui/reusable/Loader";
 
 export default function Login() {
   const auth = getAuth(app);
@@ -29,11 +28,12 @@ export default function Login() {
     handleSubmit,
     register,
     watch,
+    clearErrors,
     formState: { errors },
   } = useForm({
     mode: "onChange",
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    resolver: zodResolver(isRegister ? registerSchema : loginSchema),
+    defaultValues: { email: "", password: "", repeatPassword: "" },
   });
   const email = watch("email");
   const password = watch("password");
@@ -91,37 +91,59 @@ export default function Login() {
   const onSubmit = handleSubmit(isRegister ? handleRegister : handleLogin);
 
   return (
-    <Box>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div>
+    <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+      <div className="flex flex-1 flex-col gap-3">
+        <h1>{isRegister ? "Create account" : "Log in"}</h1>
+        <p className="text-lg text-muted">
+          {isRegister ? "It only takes a moment." : "Welcome back."}
+        </p>
+      </div>
+      <Box className="py-5 md:w-100 md:py-7 lg:w-120">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <TextField
             error={errors.email?.message}
             label={"Email"}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
             {...register("email")}
           />
           <TextField
             error={errors.password?.message}
             type="password"
+            autoComplete={isRegister ? "new-password" : "current-password"}
             label={"Password"}
-            {...register("password")}
+            {...register("password", { deps: "repeatPassword" })}
           />
-        </div>
-        <Button disabled={isLoading} type="submit">
-          {isLoading ? <Loader /> : isRegister ? "Register" : "Log In"}
-        </Button>
-      </form>
-      <Button
-        onClick={() => {
-          toggleRegister((state) => !state);
-        }}
-        variant="outlined"
-        padding={1}
-        className={"mt-4 "}
-      >
-        {isRegister
-          ? "Return to login"
-          : "No account? Click here to register. 😎"}
-      </Button>
-    </Box>
+          {isRegister && (
+            <TextField
+              error={errors.repeatPassword?.message}
+              type="password"
+              autoComplete="new-password"
+              label={"Repeat password"}
+              {...register("repeatPassword")}
+            />
+          )}
+          <div className="flex flex-col gap-3 pt-2">
+            <Button disabled={isLoading} type="submit">
+              {isLoading
+                ? "One moment..."
+                : isRegister
+                ? "Create account"
+                : "Log in"}
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => {
+                toggleRegister((state) => !state);
+                clearErrors();
+              }}
+            >
+              {isRegister ? "I already have an account" : "Create an account"}
+            </Button>
+          </div>
+        </form>
+      </Box>
+    </div>
   );
 }

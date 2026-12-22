@@ -1,25 +1,36 @@
-import { IButtonProps } from "./types";
+import clsx from "clsx";
+import Link from "next/link";
+import { ButtonVariant, IButtonLinkProps, IButtonProps } from "./types";
+
+const baseCn =
+  "inline-flex min-h-13 items-center justify-center gap-2 rounded-control px-6 py-3 text-center font-medium transition-colors";
+
+const variantCn: Record<ButtonVariant, string> = {
+  contained:
+    "bg-accent text-on-accent enabled:hover:bg-accent-hover [a]:hover:bg-accent-hover disabled:bg-subtle disabled:text-muted",
+  outlined:
+    "border border-control enabled:hover:bg-subtle [a]:hover:bg-subtle disabled:border-line disabled:text-muted",
+  text: "enabled:hover:bg-subtle [a]:hover:bg-subtle disabled:text-muted",
+  confirmed: "bg-accent-soft text-accent-strong",
+};
 
 export const Button = ({
-  padding = 2,
   variant = "contained",
-  disabled,
+  className,
+  type = "button",
   ...props
-}: IButtonProps) => {
-  const variantCn =
-    variant === "contained"
-      ? "bg-primary-main hover:bg-secondary-main text-text"
-      : `border border-primary-main ${
-          disabled ? "" : "hover:bg-secondary-main"
-        }`;
+}: IButtonProps) => (
+  <button
+    {...props}
+    type={type}
+    className={clsx(baseCn, variantCn[variant], className)}
+  />
+);
 
-  return (
-    <button
-      {...props}
-      className={`${variantCn} cursor-pointer rounded-sm ${
-        disabled ? "opacity-50 cursor-default pointer-none:" : ""
-      } p-${padding} ${props.className}`}
-      onClick={!disabled ? props.onClick : undefined}
-    />
-  );
-};
+export const ButtonLink = ({
+  variant = "contained",
+  className,
+  ...props
+}: IButtonLinkProps) => (
+  <Link {...props} className={clsx(baseCn, variantCn[variant], className)} />
+);

@@ -5,7 +5,7 @@ import { toastError } from "../helpers/toastError";
 
 export const useSessionKey = (items: ICartProduct[]) => {
   const [sessionKey, setSessionKey] = useState<string>();
-  const [isKeyLoading, setKeyLoading] = useState(false);
+  const [isKeyLoading, setKeyLoading] = useState(true);
 
   useEffect(() => {
     let canceled = false;
@@ -21,7 +21,7 @@ export const useSessionKey = (items: ICartProduct[]) => {
         console.error(error);
         toastError(error);
       } finally {
-        setKeyLoading(false);
+        if (!canceled) setKeyLoading(false);
       }
     })();
 

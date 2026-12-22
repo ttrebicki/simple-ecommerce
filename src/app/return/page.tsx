@@ -4,8 +4,7 @@ import { Box } from "@/ui/reusable/Box";
 import Stripe from "stripe";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { ResetCart } from "@/ui/templates/Cart/components/ResetCart";
-import Link from "next/link";
-import { Button } from "@/ui/reusable/Button";
+import { ButtonLink } from "@/ui/reusable/Button";
 
 export default async function Return({ searchParams }: PageProps) {
   const stripeServer = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -17,43 +16,41 @@ export default async function Return({ searchParams }: PageProps) {
 
   return (
     <Main>
-      <h2>{"Thank you for your purchase!"}</h2>
-      <ul className={"flex flex-col gap-0.5"}>
-        {line_items?.data.map((i) => (
-          <li key={i.id}>
-            <Box contentClassName="flex-row justify-between">
-              <span>{i.description}</span>
-              {i.price && (
-                <span>
-                  {i.quantity} x{" "}
-                  {friendlyPrice({
-                    unit_amount: i.price.unit_amount,
-                    currency: i.currency,
-                  })}
-                </span>
-              )}
-            </Box>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex flex-col justify-center items-end">
-        <h3>{"Total:"}</h3>
-        <h4>
-          {typeof payment_intent === "string"
-            ? payment_intent
-            : !!payment_intent
-            ? friendlyPrice({
-                unit_amount: payment_intent?.amount,
-                currency: payment_intent?.currency,
-              })
-            : null}
-        </h4>
+      <h1>{"Thank you for your order"}</h1>
+      <div className="flex w-full max-w-160 flex-col gap-5">
+        <Box className="py-5 md:py-7">
+          <ul className="flex flex-col gap-3 pb-5">
+            {line_items?.data.map((i) => (
+              <li key={i.id} className="flex justify-between gap-4">
+                <span className="font-medium">{i.description}</span>
+                {i.price && (
+                  <span className="text-right text-muted">
+                    {i.quantity} x{" "}
+                    {friendlyPrice({
+                      unit_amount: i.price.unit_amount,
+                      currency: i.currency,
+                    })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!!payment_intent && typeof payment_intent !== "string" && (
+            <div className="flex items-center justify-between gap-4 border-t border-line pt-5">
+              <span className="text-lg">{"Total"}</span>
+              <span className="text-[1.375rem] leading-[1.2] font-medium tracking-[-0.025em] md:text-[1.75rem] lg:text-[2rem]">
+                {friendlyPrice({
+                  unit_amount: payment_intent.amount,
+                  currency: payment_intent.currency,
+                })}
+              </span>
+            </div>
+          )}
+        </Box>
+        <ButtonLink href={"/"} className="w-full md:w-auto md:self-start">
+          {"Back to shop"}
+        </ButtonLink>
       </div>
-
-      <Link href={"/"} className={"flex flex-col"}>
-        <Button variant="outlined">{"BACK TO MAINPAGE"}</Button>
-      </Link>
       <ResetCart />
     </Main>
   );

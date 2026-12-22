@@ -1,4 +1,3 @@
-import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { toastError } from "@/lib/helpers/toastError";
 import { IStripeForm } from "@/lib/types/stripe";
 import { Button } from "@/ui/reusable/Button";
@@ -17,8 +16,6 @@ export const Payment = ({
     updateEmail,
     updateBillingAddress,
     updateShippingAddress,
-    total,
-    currency,
   } = useCheckout();
 
   useEffect(() => {
@@ -52,10 +49,6 @@ export const Payment = ({
 
   return (
     <>
-      <h3 className="text-4xl">
-        {"Total: "}
-        {friendlyPrice({ unit_amount: total.total.minorUnitsAmount, currency })}
-      </h3>
       <PaymentElement
         options={{
           fields: {
@@ -72,6 +65,9 @@ export const Payment = ({
           },
         }}
       />
+      <p className="-mb-2 pt-3 text-sm tracking-normal text-muted">
+        {"All fields are required."}
+      </p>
       <Button
         onClick={(e) => {
           e.preventDefault();
@@ -81,9 +77,8 @@ export const Payment = ({
         }}
         disabled={!canConfirm}
         type="submit"
-        className="flex-1"
       >
-        {"PROCEED TO PAYMENT"}
+        {"Place order"}
       </Button>
     </>
   );
