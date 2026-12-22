@@ -1,45 +1,24 @@
 "use client";
 
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 import clsx from "clsx";
 import { TextFieldProps } from "./types";
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
-  (
-    {
-      label,
-      id,
-      className,
-      description,
-      error,
-      required = false,
-      disabled,
-      ...inputProps
-    },
-    ref
-  ) => {
-    const inputId = id || `textfield-${Math.random().toString(36).slice(2, 8)}`;
+  ({ label, id, className, description, error, ...inputProps }, ref) => {
+    const generatedId = useId();
+    const inputId = id || generatedId;
 
     return (
-      <div
-        className={`flex flex-col ${disabled ? "opacity-50" : ""} ${className}`}
-      >
-        <label htmlFor={inputId} className="text-shadow-xs text-text">
+      <div className={clsx("flex min-w-0 flex-1 flex-col gap-2", className)}>
+        <label htmlFor={inputId} className="text-sm font-medium tracking-normal">
           {label}
-          {required && (
-            <span aria-hidden className="text-red-500">
-              {" "}
-              *
-            </span>
-          )}
         </label>
 
         <input
-          disabled={disabled}
+          {...inputProps}
           id={inputId}
           ref={ref}
-          {...inputProps}
-          required={required}
           aria-invalid={!!error}
           aria-describedby={
             error
@@ -49,16 +28,15 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
               : undefined
           }
           className={clsx(
-            "w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500",
+            "min-h-13 w-full rounded-control border bg-surface px-4 py-3 placeholder:text-muted focus:outline-2 focus:-outline-offset-1 disabled:border-line disabled:bg-subtle disabled:text-muted",
             error
-              ? "border-red-500 focus:border-red-500"
-              : "border-gray-300 focus:border-blue-500",
-            className
+              ? "border-danger focus:outline-danger"
+              : "border-control focus:outline-accent-strong"
           )}
         />
 
         {description && !error && (
-          <p id={`${inputId}-desc`} className="text-sm text-gray-500">
+          <p id={`${inputId}-desc`} className="text-sm text-muted">
             {description}
           </p>
         )}
@@ -67,7 +45,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           <p
             id={`${inputId}-error`}
             role="alert"
-            className="text-[10px] text-red-600"
+            className="text-sm text-danger"
           >
             {error}
           </p>

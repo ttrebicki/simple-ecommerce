@@ -1,31 +1,25 @@
 import { layoutConstraintsCn } from "@/lib/constants/ui";
 import Link from "next/link";
-import CartButton from "./components/CartButton";
-import { IconButton } from "@/ui/reusable/IconButton";
-import { MdOutlineLogin } from "react-icons/md";
+import { AccountLink } from "./components/AccountLink";
+import { CartLink } from "./components/CartLink";
+import { ThemeToggle } from "./components/ThemeToggle";
 
 export const Navbar = () => {
   return (
-    <nav className={"flex p-1 sticky top-0 z-10"}>
-      <div
-        className={`${layoutConstraintsCn} flex flex-1 justify-between items-center`}
+    <header className="sticky top-0 z-10 bg-page/88 backdrop-blur-xl">
+      <nav
+        aria-label="Main"
+        className={`${layoutConstraintsCn} flex h-16 items-center justify-between md:h-18`}
       >
-        <Link href="/">{"simple-ecommerce"}</Link>
-        <div className="flex">
-          <Link href="/login" className="relative">
-            <IconButton>
-              <MdOutlineLogin
-                size={32}
-                color="var(--text)"
-                className={"height-[200px]"}
-              />
-            </IconButton>
-          </Link>
-          <Link href="/cart" className="relative">
-            <CartButton />
-          </Link>
+        <Link href="/" className="py-2.5 font-medium">
+          {"simple-ecommerce"}
+        </Link>
+        <div className="-mr-3 flex items-center md:gap-2">
+          <ThemeToggle />
+          <AccountLink />
+          <CartLink />
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 };

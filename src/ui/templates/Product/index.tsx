@@ -3,11 +3,11 @@ import { productApi } from "@/lib/api/product";
 import Image from "next/image";
 import { List } from "@/ui/reusable/List";
 import Link from "next/link";
-import { Button } from "@/ui/reusable/Button";
+import { ButtonLink } from "@/ui/reusable/Button";
 import { AddToCartButton } from "@/ui/reusable/AddToCartButton";
 import { PageProps } from "../../../../.next/types/app/page";
-import { Box } from "@/ui/reusable/Box";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
+import { LuArrowLeft } from "react-icons/lu";
 
 export default async function Product({ params }: PageProps) {
   const { id } = await params;
@@ -18,57 +18,83 @@ export default async function Product({ params }: PageProps) {
   const { images, name, description, active, prices } = product;
   const splitName = name.split(" ");
   const relatedProducts = await productApi.searchProducts(splitName[0], 4);
-  const filteredProducts = relatedProducts?.data.filter((p) => p.id !== id);
+  const filteredProducts = relatedProducts?.data?.filter((p) => p.id !== id);
+  const isAvailable = active && !!prices[0];
 
   return (
-    <Main>
-      <h1>{name}</h1>
-      <div className={"flex flex-1 gap-4 flex-col md:flex-row"}>
-        <Box className={"flex-2 p-4 lg:p-8 lg:min-h-[300]"}>
-          <p className={"lg:text-2xl"}>{description}</p>
-        </Box>
-        <div className={"flex flex-1 max-h-full min-h-[300] relative"}>
-          <Image
-            className={"flex-1 h-full object-cover rounded-xl"}
-            src={images[0]}
-            alt={name}
-            fill
-          />
+    <Main className="gap-3 md:gap-5 md:pb-24 lg:pb-30">
+      <Link
+        href="/"
+        className="flex min-h-11 items-center gap-2 self-start font-medium underline-offset-4 hover:underline"
+      >
+        <LuArrowLeft aria-hidden size={20} strokeWidth={1.75} />
+        {"All products"}
+      </Link>
+      <div className="flex flex-col gap-6 md:flex-row md:gap-8 lg:gap-18">
+        <div className="relative aspect-square overflow-hidden rounded-panel bg-subtle md:flex-1 md:self-start">
+          {!!images[0] && (
+            <Image
+              src={images[0]}
+              alt={name}
+              fill
+              priority
+              sizes="(min-width: 1440px) 604px, (min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 md:flex-1 md:gap-7">
+          <div className="flex flex-col gap-1.5 md:gap-3">
+            <h1>{name}</h1>
+            <p className="text-[1.375rem] leading-[1.2] font-medium tracking-[-0.025em] md:text-[1.75rem] lg:text-[2rem]">
+              {isAvailable
+                ? friendlyPrice(prices[0])
+                : "Currently unavailable"}
+            </p>
+          </div>
+          {description && (
+            <p className="text-muted lg:text-lg lg:leading-[1.6]">
+              {description}
+            </p>
+          )}
+          {isAvailable && (
+            <div className="hidden gap-3 md:flex">
+              <BuyActions product={product} />
+            </div>
+          )}
         </div>
       </div>
-      <Box direction={"row"} className="p-4 lg:p-8">
-        <div className={"flex flex-1 justify-between items-center gap-8"}>
-          <p className={"lg:text-2xl"}>
-            {active && prices[0]
-              ? `Price: ${friendlyPrice(prices[0])}`
-              : "Currently unavailable"}
-          </p>
-          <div
-            className={
-              "flex flex-1 lg:flex-initial flex-col lg:flex-row gap-2 lg:gap-4"
-            }
-          >
-            <Link href={`/product/${product.id}/buy`}>
-              <Button className="w-full lg:w-auto" padding={4}>
-                {"Buy now"}
-              </Button>
-            </Link>
-            <AddToCartButton
-              product={{
-                ...product,
-                quantity: 1,
-              }}
-              padding={4}
-            />
-          </div>
-        </div>
-      </Box>
       {!!filteredProducts?.length && (
-        <div className="flex flex-col">
-          <h2>Similar</h2>
+        <section className="flex flex-col gap-5 pt-8 md:pt-15">
+          <h2>{"Similar"}</h2>
           <List initialData={filteredProducts} limit={4} isFetchMoreDisabled />
+        </section>
+      )}
+      <div className="flex-1 pb-8 md:hidden" />
+      {isAvailable && (
+        <div className="sticky bottom-0 z-10 -mx-5 flex gap-3 bg-surface px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(0_0_0/0.08)] md:hidden">
+          <BuyActions product={product} />
         </div>
       )}
     </Main>
   );
 }
+
+const BuyActions = ({
+  product,
+}: {
+  product: NonNullable<Awaited<ReturnType<typeof productApi.getProduct>>>;
+}) => (
+  <>
+    <ButtonLink
+      href={`/product/${product.id}/buy`}
+      className="flex-1 px-3 whitespace-nowrap"
+    >
+      {"Buy now"}
+    </ButtonLink>
+    <AddToCartButton
+      product={{ ...product, quantity: 1 }}
+      className="flex-1 px-3 whitespace-nowrap"
+    />
+  </>
+);

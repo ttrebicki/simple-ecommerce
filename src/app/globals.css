@@ -1,87 +1,130 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #efefef;
-  --foreground: #171717;
-  --primary-main: #6bb38f;
-  --secondary-main: #b1bfb7;
+  color-scheme: light;
+  --page: #efefef;
+  --surface: #ffffff;
+  --subtle: #e4e4e3;
   --text: #171717;
+  --muted: #5c5c5a;
+  --line: #dbdbd9;
+  --control: #868684;
+  --accent: #6bb38e;
+  --accent-hover: #5ba37e;
+  --accent-soft: #dceee4;
+  --accent-strong: #22613f;
+  --on-accent: #171717;
+  --danger: #b3321f;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #f6f6f6;
-    --text: #f6f6f6;
-    --primary-main: #648072;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111211;
+  --surface: #1b1d1c;
+  --subtle: #292c2a;
+  --text: #f2f3f2;
+  --muted: #a5aaa7;
+  --line: #2f3330;
+  --control: #7b827e;
+  --accent-hover: #7fc4a0;
+  --accent-soft: #1f3a2c;
+  --accent-strong: #8fd1ae;
+  --danger: #f28b78;
 }
 
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-text: var(--text);
-  --color-bordercolor: var(--text);
-  --color-primary-main: var(--primary-main);
-  --color-secondary-main: var(--secondary-main);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
 }
 
-html {
-  font-size: 16px;
-  color: var(--text);
-  font-family: "Inter", Arial, Helvetica, sans-serif;
-}
+@layer base {
+  html {
+    font-size: 16px;
+    color: var(--text);
+    background: var(--page);
+    letter-spacing: -0.01em;
+  }
 
-h1 {
-  font-size: var(--text-4xl);
-}
-
-h2 {
-  font-size: var(--text-2xl);
-}
-
-h3 {
-  font-size: var(--text-xl);
-}
-
-h4 {
-  font-size: var(--text-lg);
-}
-
-h5 {
-  font-size: var(--text-base);
-}
-
-h6 {
-  font-size: var(--text-base);
-}
-
-@media screen and (min-width: theme("screens.lg")) {
   h1 {
-    font-size: var(--text-8xl);
+    font-size: 2.25rem;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   h2 {
-    font-size: var(--text-5xl);
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
   }
 
   h3 {
-    font-size: var(--text-4xl);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
 
-  h4 {
-    font-size: var(--text-3xl);
+  @media (width >= 48rem) {
+    h1 {
+      font-size: 3.5rem;
+    }
+    h2 {
+      font-size: 1.75rem;
+    }
   }
 
-  h5 {
-    font-size: var(--text-2xl);
+  @media (width >= 64rem) {
+    h1 {
+      font-size: 4.5rem;
+    }
+    h2 {
+      font-size: 2rem;
+    }
   }
 
-  h6 {
-    font-size: var(--text-xl);
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-a:hover {
-  text-decoration: underline;
+/* The wordmark always spans the full content width. */
+@utility wordmark {
+  font-size: 11.9cqw;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
 }

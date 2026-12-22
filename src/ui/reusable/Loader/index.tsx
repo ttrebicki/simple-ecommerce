@@ -1,7 +1,11 @@
 export default function Loader() {
   return (
-    <div className="flex flex-1 h-full w-full items-center justify-center ">
-      <div className="animate-spin rounded-full h-16 w-16 border-10 border-secondary-main border-t-transparent"></div>
+    <div
+      role="status"
+      aria-label="Loading"
+      className="flex w-full flex-1 items-center justify-center py-6"
+    >
+      <div className="size-8 animate-spin rounded-full border-3 border-accent border-t-transparent" />
     </div>
   );
 }

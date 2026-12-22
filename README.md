@@ -10,6 +10,7 @@ An online shop built with the Next.js App Router. Stripe is both the product cat
 - **Cart.** The cart lives in a Zustand store persisted to `localStorage`, so it survives a page reload.
 - **Checkout.** A Stripe Checkout Session in custom UI mode renders the Stripe Payment Element inside the shop's own layout, instead of redirecting to a Stripe-hosted page. You can buy a single product or the whole cart. The return page reads the session back from Stripe to show the result.
 - **Accounts.** Sign-up and sign-in with email and password through Firebase Authentication. The server verifies the Firebase ID token with Firebase Admin and stores it in an `httpOnly` cookie, so server components know who is signed in.
+- **Light and dark theme.** Follows the system setting until the visitor picks one with the toggle in the header.
 - **Forms.** Validated with React Hook Form and Zod.
 
 ## Stack

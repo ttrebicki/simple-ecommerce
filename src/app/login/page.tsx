@@ -9,14 +9,14 @@ export default async function LoginPage() {
   if (user)
     return (
       <Main>
-        <h1>{"Already logged in"}</h1>
+        <h1>{"You are logged in"}</h1>
+        {user.email && <p className="text-lg text-muted">{user.email}</p>}
         <Logout />
       </Main>
     );
 
   return (
     <Main>
-      <h1>{"Log In"}</h1>
       <Login />
     </Main>
   );

@@ -7,4 +7,5 @@ export interface IListProps {
   isFetchMoreDisabled?: boolean;
   hasMore?: boolean;
   nextPage?: string | null;
+  isCountShown?: boolean;
 }
