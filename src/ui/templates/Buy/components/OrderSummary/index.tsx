@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Box } from "@/ui/reusable/Box";
 import { Quantity } from "@/ui/reusable/Quantity";
 import { ICartProduct, ICartState } from "@/lib/types/cart";
+import { describePizza } from "@/lib/pizza/helpers";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { cartTotal, lineTotal } from "@/lib/helpers/cartTotals";
 
@@ -41,6 +42,11 @@ export const OrderSummary = ({ products, editable }: IOrderSummaryProps) => (
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="font-medium">{product.name}</span>
+            {product.pizza && (
+              <span className="text-sm tracking-normal text-muted">
+                {describePizza(product.pizza)}
+              </span>
+            )}
             {!editable && (
               <span className="text-sm tracking-normal text-muted">
                 {`Qty ${product.quantity}`}

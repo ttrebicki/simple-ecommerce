@@ -31,8 +31,8 @@ export const Payment = ({
 
     try {
       if (!canConfirm) {
-        console.error("Validation error");
-        toastError("Validation error");
+        toastError("Please fill in the card details.");
+        return;
       }
 
       const res = await confirm();

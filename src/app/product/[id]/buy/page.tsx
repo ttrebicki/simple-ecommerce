@@ -45,7 +45,7 @@ export default function Page({ params }: PageProps) {
       {isLoading || !productId ? (
         <Loader />
       ) : (
-        !!products.length && <Buy products={products} editable={buyStore} />
+        !!products.length && <Buy products={products} source="product" editable={buyStore} />
       )}
     </Main>
   );

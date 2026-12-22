@@ -3,9 +3,12 @@ import { productApi } from "@/lib/api/product";
 import Image from "next/image";
 import { List } from "@/ui/reusable/List";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Message } from "@/ui/reusable/Message";
 import { ButtonLink } from "@/ui/reusable/Button";
 import { AddToCartButton } from "@/ui/reusable/AddToCartButton";
 import { PageProps } from "../../../../.next/types/app/page";
+import { IFormattedStripeProduct } from "@/lib/types/stripe";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { LuArrowLeft } from "react-icons/lu";
 
@@ -13,7 +16,18 @@ export default async function Product({ params }: PageProps) {
   const { id } = await params;
   const product = await productApi.getProduct(id);
 
-  if (!product) return null;
+  if (product === null) notFound();
+  if (!product)
+    return (
+      <Main>
+        <h1>{"We couldn't load this product"}</h1>
+        <Message
+          text={"Please try again in a moment."}
+          href={"/"}
+          action={"Back to shop"}
+        />
+      </Main>
+    );
 
   const { images, name, description, active, prices } = product;
   const splitName = name.split(" ");
@@ -80,10 +94,19 @@ export default async function Product({ params }: PageProps) {
   );
 }
 
+/** Keeps only what the cart needs, because the cart is stored in the browser. */
+const toCartProduct = ({ id, name, images, prices }: IFormattedStripeProduct) => ({
+  id,
+  name,
+  images,
+  prices,
+  quantity: 1,
+});
+
 const BuyActions = ({
   product,
 }: {
-  product: NonNullable<Awaited<ReturnType<typeof productApi.getProduct>>>;
+  product: IFormattedStripeProduct;
 }) => (
   <>
     <ButtonLink
@@ -93,7 +116,7 @@ const BuyActions = ({
       {"Buy now"}
     </ButtonLink>
     <AddToCartButton
-      product={{ ...product, quantity: 1 }}
+      product={toCartProduct(product)}
       className="flex-1 px-3 whitespace-nowrap"
     />
   </>

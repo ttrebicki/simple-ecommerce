@@ -6,8 +6,8 @@ import { toastError } from "../helpers/toastError";
 
 export const productApi = {
   getProduct: async (
-    id: number
-  ): Promise<IFormattedStripeProduct | undefined> => {
+    id: string
+  ): Promise<IFormattedStripeProduct | null | undefined> => {
     try {
       const res = await fetcher.get(uri.getProduct(id));
 

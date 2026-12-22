@@ -12,7 +12,7 @@ export const CartLink = () => {
   return (
     <Link
       href="/cart"
-      aria-label={count ? `Cart, ${count} items` : "Cart"}
+      aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"}
       className={navItemCn}
     >
       <LuShoppingCart aria-hidden size={20} strokeWidth={1.75} />

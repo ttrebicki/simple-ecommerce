@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/hooks/useHydrated";
 import Link from "next/link";
 import { Box } from "@/ui/reusable/Box";
 import { Quantity } from "@/ui/reusable/Quantity";
+import { cartItemHref, describePizza } from "@/lib/pizza/helpers";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { cartTotal, lineTotal } from "@/lib/helpers/cartTotals";
 import toast from "react-hot-toast";
@@ -46,11 +47,16 @@ const Item = ({ item, add, decrement, remove }: ICartItemProps) => {
       </div>
       <div className="flex min-w-0 flex-col gap-0.5">
         <Link
-          href={`/product/${id}`}
+          href={cartItemHref(item)}
           className="font-medium underline-offset-4 hover:underline"
         >
           {name}
         </Link>
+        {item.pizza && (
+          <span className="text-sm tracking-normal text-muted">
+            {describePizza(item.pizza)}
+          </span>
+        )}
         {prices[0] && (
           <span className="text-sm tracking-normal text-muted">
             {`${friendlyPrice(prices[0])} each`}

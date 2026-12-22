@@ -9,12 +9,14 @@ import toast from "react-hot-toast";
  */
 
 const getErrorMessage = (error: unknown) =>
-  typeof error === "object" &&
+  typeof error === "string"
+    ? error
+    : typeof error === "object" &&
   error &&
   "message" in error &&
   typeof error.message === "string"
     ? error.message
-    : "";
+    : "Something went wrong.";
 
 const getFirebaseErrorMessage = (error: unknown) =>
   typeof error === "object" &&
@@ -29,5 +31,7 @@ const getFirebaseErrorMessage = (error: unknown) =>
 export const firebaseToastError = (error: unknown) =>
   toast.error(getFirebaseErrorMessage(error));
 
-export const toastError = (error: unknown) =>
-  toast.error(getErrorMessage(error));
+export const toastError = (error: unknown) => {
+  // Toasts only exist in the browser. On the server the error is just logged.
+  if (typeof window !== "undefined") toast.error(getErrorMessage(error));
+};

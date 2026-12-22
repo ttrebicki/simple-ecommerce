@@ -16,6 +16,8 @@ import { getAuth } from "firebase/auth";
 import { app } from "@/lib/api/firebase_client";
 import { ReactNode, useEffect, useState } from "react";
 import { useTheme } from "@/lib/hooks/useTheme";
+import { CheckoutSource } from "@/lib/validators/checkout";
+import { Button } from "@/ui/reusable/Button";
 import { IOrderSummaryProps, OrderSummary } from "./components/OrderSummary";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -25,7 +27,11 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-export default function Buy({ products, editable }: IOrderSummaryProps) {
+interface IBuyProps extends IOrderSummaryProps {
+  source: CheckoutSource;
+}
+
+export default function Buy({ products, editable, source }: IBuyProps) {
   const { theme } = useTheme();
   const { currentUser } = getAuth(app);
 
@@ -46,7 +52,7 @@ export default function Buy({ products, editable }: IOrderSummaryProps) {
       },
     },
   });
-  const { sessionKey, isKeyLoading } = useSessionKey(products);
+  const { sessionKey, isKeyLoading, retry } = useSessionKey(products, source);
   const [isStripeBlocked, setStripeBlocked] = useState(false);
 
   useEffect(() => {
@@ -123,9 +129,18 @@ export default function Buy({ products, editable }: IOrderSummaryProps) {
           <Section title="Payment">
             {isKeyLoading && <Loader />}
             {!isKeyLoading && (!sessionKey || isStripeBlocked) && (
-              <p role="alert" className="text-danger">
-                {"Payment couldn't load. Refresh the page to try again."}
-              </p>
+              <div className="flex flex-col items-start gap-4">
+                <p role="alert" className="text-danger">
+                  {isStripeBlocked
+                    ? "The payment form is blocked. Turn off your ad blocker for this page and refresh it."
+                    : "The payment form couldn't load."}
+                </p>
+                {!isStripeBlocked && (
+                  <Button variant="outlined" onClick={retry}>
+                    {"Try again"}
+                  </Button>
+                )}
+              </div>
             )}
             {sessionKey && !isKeyLoading && !isStripeBlocked && (
               <CheckoutProvider

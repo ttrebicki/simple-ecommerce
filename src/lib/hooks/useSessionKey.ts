@@ -1,25 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchSessionKey } from "../api/stripe";
 import { ICartProduct } from "../types/cart";
-import { toastError } from "../helpers/toastError";
+import { CheckoutSource } from "../validators/checkout";
 
-export const useSessionKey = (items: ICartProduct[]) => {
-  const [sessionKey, setSessionKey] = useState<string>();
+export const useSessionKey = (
+  items: ICartProduct[],
+  source: CheckoutSource
+) => {
+  const [sessionKey, setSessionKey] = useState<string | null>(null);
   const [isKeyLoading, setKeyLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let canceled = false;
 
     (async () => {
-      setSessionKey(undefined);
+      setSessionKey(null);
       setKeyLoading(true);
       try {
-        const res = await fetchSessionKey({ items });
+        const res = await fetchSessionKey(items, source);
 
-        if (res && !canceled) setSessionKey(res);
+        if (!canceled) setSessionKey(res);
       } catch (error) {
         console.error(error);
-        toastError(error);
       } finally {
         if (!canceled) setKeyLoading(false);
       }
@@ -28,25 +31,9 @@ export const useSessionKey = (items: ICartProduct[]) => {
     return () => {
       canceled = true;
     };
-  }, [items]);
+  }, [items, source, attempt]);
 
-  const fetchClientSecret = useCallback(async () => {
-    setKeyLoading(true);
-    try {
-      const res = await fetchSessionKey({ items });
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
-      return res;
-    } catch (error) {
-      console.error(error);
-      toastError(error);
-    } finally {
-      setKeyLoading(false);
-    }
-  }, [items]);
-
-  return {
-    sessionKey,
-    isKeyLoading,
-    fetchClientSecret,
-  };
+  return { sessionKey, isKeyLoading, retry };
 };

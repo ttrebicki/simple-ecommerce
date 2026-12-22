@@ -1,7 +1,9 @@
 import { Main } from "@/ui/layout/Main";
 import { PageProps } from "../../../.next/types/app/return/page";
 import { Box } from "@/ui/reusable/Box";
+import { notFound } from "next/navigation";
 import Stripe from "stripe";
+import { Message } from "@/ui/reusable/Message";
 import { friendlyPrice } from "@/lib/helpers/friendlyPrice";
 import { ResetCart } from "@/ui/templates/Cart/components/ResetCart";
 import { ButtonLink } from "@/ui/reusable/Button";
@@ -9,10 +11,28 @@ import { ButtonLink } from "@/ui/reusable/Button";
 export default async function Return({ searchParams }: PageProps) {
   const stripeServer = new Stripe(process.env.STRIPE_SECRET_KEY!);
   const { session_id } = await searchParams;
-  const { line_items, payment_intent } =
-    await stripeServer.checkout.sessions.retrieve(session_id, {
-      expand: ["line_items", "payment_intent"],
-    });
+
+  if (typeof session_id !== "string") notFound();
+
+  const session = await stripeServer.checkout.sessions
+    .retrieve(session_id, { expand: ["line_items", "payment_intent"] })
+    .catch(() => null);
+
+  if (!session) notFound();
+
+  const { line_items, metadata, payment_intent, status } = session;
+
+  if (status !== "complete")
+    return (
+      <Main>
+        <h1>{"Payment not completed"}</h1>
+        <Message
+          text={"You haven't been charged. Your cart is still there."}
+          href={"/cart"}
+          action={"Back to cart"}
+        />
+      </Main>
+    );
 
   return (
     <Main>
@@ -51,7 +71,7 @@ export default async function Return({ searchParams }: PageProps) {
           {"Back to shop"}
         </ButtonLink>
       </div>
-      <ResetCart />
+      {metadata?.source === "cart" && <ResetCart sessionId={session_id} />}
     </Main>
   );
 }

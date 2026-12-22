@@ -1,17 +1,23 @@
 import { toastError } from "../helpers/toastError";
 
-export const fetcher = {
-  get: async (uri: string) => {
-    try {
-      const res = await fetch(uri, { method: "GET" });
+const request = async (uri: string, init: RequestInit) => {
+  try {
+    const res = await fetch(uri, init);
 
-      return res.json();
-    } catch (error) {
-      console.error(error);
-      toastError(error);
-    }
-  },
-  post: async ({
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("Something went wrong. Please try again.");
+
+    return await res.json();
+  } catch (error) {
+    console.error(error);
+    toastError(error);
+  }
+};
+
+/** Resolves to null when something doesn't exist and to undefined on an error. */
+export const fetcher = {
+  get: (uri: string) => request(uri, { method: "GET" }),
+  post: ({
     uri,
     body,
     headers,
@@ -19,34 +25,8 @@ export const fetcher = {
     uri: string;
     body?: BodyInit;
     headers?: HeadersInit;
-  }) => {
-    try {
-      const res = await fetch(uri, { method: "POST", body, headers });
-
-      return res.json();
-    } catch (error) {
-      console.error(error);
-      toastError(error);
-    }
-  },
-  put: async (uri: string, body?: BodyInit) => {
-    try {
-      const res = await fetch(uri, { method: "PUT", body });
-
-      return res.json();
-    } catch (error) {
-      console.error(error);
-      toastError(error);
-    }
-  },
-  delete: async (uri: string, body?: BodyInit) => {
-    try {
-      const res = await fetch(uri, { method: "DELETE", body });
-
-      return res.json();
-    } catch (error) {
-      console.error(error);
-      toastError(error);
-    }
-  },
+  }) => request(uri, { method: "POST", body, headers }),
+  put: (uri: string, body?: BodyInit) => request(uri, { method: "PUT", body }),
+  delete: (uri: string, body?: BodyInit) =>
+    request(uri, { method: "DELETE", body }),
 };

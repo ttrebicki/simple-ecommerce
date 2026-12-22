@@ -18,7 +18,7 @@ export default function CartBuy() {
       ) : items.length ? (
         <>
           <h1>{"Checkout"}</h1>
-          <Buy products={items} />
+          <Buy products={items} source="cart" />
         </>
       ) : (
         <EmptyCart />

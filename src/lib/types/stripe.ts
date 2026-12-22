@@ -1,10 +1,5 @@
 import { StripeCheckoutContact } from "@stripe/stripe-js";
-import { ICartProduct } from "./cart";
 import Stripe from "stripe";
-
-export interface IStripePaymentBody {
-  items: ICartProduct[];
-}
 
 export interface ISessionKeyResponse {
   sessionKey: string | null;

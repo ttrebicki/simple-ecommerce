@@ -1,7 +1,7 @@
 import qs from "qs";
 
 export const uri = {
-  getProduct: (id: number) =>
+  getProduct: (id: string) =>
     `${process.env.NEXT_PUBLIC_APP_URL}/api/stripe/product/${qs.stringify(
       { id },
       { addQueryPrefix: true }
