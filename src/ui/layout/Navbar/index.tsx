@@ -1,7 +1,5 @@
 import { layoutConstraintsCn } from "@/lib/constants/ui";
 import Link from "next/link";
-import { PIZZA_PATH } from "@/lib/pizza/helpers";
-import { navItemCn } from "./constants";
 import { AccountLink } from "./components/AccountLink";
 import { CartLink } from "./components/CartLink";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -17,9 +15,6 @@ export const Navbar = () => {
           {"simple-ecommerce"}
         </Link>
         <div className="-mr-3 flex items-center md:gap-2">
-          <Link href={PIZZA_PATH} className={`${navItemCn} max-md:hidden`}>
-            {"Build a pizza"}
-          </Link>
           <ThemeToggle />
           <AccountLink />
           <CartLink />

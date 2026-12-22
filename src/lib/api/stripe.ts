@@ -16,9 +16,10 @@ export const fetchSessionKey = async (
 ) => {
   const body: ICheckoutBody = {
     source,
-    items: items.map(({ pizza, prices, quantity }) =>
-      pizza ? { pizza, quantity } : { priceId: prices[0].id, quantity }
-    ),
+    items: items.map(({ prices, quantity }) => ({
+      priceId: prices[0].id,
+      quantity,
+    })),
   };
 
   // A cold server can fail once, so a single error isn't shown to the customer.
