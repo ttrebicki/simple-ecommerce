@@ -1,8 +1,6 @@
 import { List } from "@/ui/reusable/List";
 import { SearchForm } from "./components/SearchForm";
 import { productApi } from "@/lib/api/product";
-import { ButtonLink } from "@/ui/reusable/Button";
-import { PIZZA_PATH } from "@/lib/pizza/helpers";
 import { Main } from "@/ui/layout/Main";
 import { Message } from "@/ui/reusable/Message";
 import { PageProps } from "../../../../.next/types/app/page";
@@ -26,17 +24,6 @@ export default async function Search({ searchParams }: PageProps) {
         )}
         <SearchForm phrase={phrase} />
       </div>
-      {!isPhrase && (
-        <section className="flex flex-col items-start justify-between gap-5 rounded-panel bg-accent-soft p-5 md:flex-row md:items-center md:p-7">
-          <div className="flex flex-col gap-1.5">
-            <h2>{"Build your own pizza"}</h2>
-            <p>{"Pick the crust, sauce and toppings, and see it in 3D."}</p>
-          </div>
-          <ButtonLink href={PIZZA_PATH} className="w-full md:w-auto">
-            {"Start building"}
-          </ButtonLink>
-        </section>
-      )}
       {isEmpty && (
         <Message
           text={"Check the spelling or browse everything we have."}
